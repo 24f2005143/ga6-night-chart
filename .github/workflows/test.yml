@@ -1,6 +1,11 @@
 name: test-watcher
 on:
   workflow_dispatch:
+    inputs:
+      live_gemini:
+        description: "Also test real Gemini on digit images (uses the GEMINI_API_KEY secret)"
+        required: false
+        default: "no"
 permissions:
   contents: read
 jobs:
@@ -14,10 +19,13 @@ jobs:
           python-version: "3.12"
       - name: Install headless Chromium
         run: |
-          python -m pip install -q playwright
+          python -m pip install -q playwright pillow
+          sudo apt-get install -y -qq tesseract-ocr >/dev/null
           python -m playwright install --with-deps chromium
       - name: Run offline tests (fake GA6 server, decoy secrets only)
         run: |
           git config --global user.name test
           git config --global user.email test@example.com
-          python tests/test_watcher.py
+          if [ "${{ github.event.inputs.live_gemini }}" = "yes" ]; then python tests/test_watcher.py --live-gemini; else python tests/test_watcher.py; fi
+        env:
+          GEMINI_API_KEY: ${{ github.event.inputs.live_gemini == 'yes' && secrets.GEMINI_API_KEY || '' }}

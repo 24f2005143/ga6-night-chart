@@ -1,6 +1,6 @@
 ---
 name: ga6-night-chart
-description: Check, explain and operate the GA6 "chart without a CSV" overnight watcher (GitHub Actions + Pages dashboard) in the repo 23f3001857/ga6-night-chart. Use when the user asks whether the watcher will catch the chart, wants a status/log check, a run triggered or cancelled, a secret rotated (GA6_QUERY, GEMINI_API_KEY), the dashboard fixed, or the watcher explained.
+description: Check, explain and operate the GA6 "chart without a CSV" overnight watcher (GitHub Actions + Pages dashboard) in the repo 24f2005143/ga6-night-chart. Use when the user asks whether the watcher will catch the chart, wants a status/log check, a run triggered or cancelled, a secret rotated (GA6_QUERY, GEMINI_API_KEY), the dashboard fixed, or the watcher explained.
 ---
 
 # GA6 night chart — watcher operations
@@ -11,8 +11,8 @@ extracts the revenue values with headless Chromium when the chart opens, publish
 
 | Fact | Value |
 |---|---|
-| Repo | `23f3001857/ga6-night-chart` |
-| Dashboard | https://23f3001857.github.io/ga6-night-chart/ |
+| Repo | `24f2005143/ga6-night-chart` |
+| Dashboard | https://24f2005143.github.io/ga6-night-chart/ |
 | Grader base | `https://exam.sanand.workers.dev` |
 | Question | `q-night-chart-server` (GA6, closes 2026-12-20 23:59:59 IST) |
 | Poll interval | 30 s (`CHECK_SECONDS=30`) — do not change |
@@ -29,7 +29,7 @@ bash check.sh
 If the repo is not cloned, fetch and run it directly:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/23f3001857/ga6-night-chart/main/check.sh | bash
+curl -fsSL https://raw.githubusercontent.com/24f2005143/ga6-night-chart/main/check.sh | bash
 ```
 
 It prints: question-window countdown, published `status.json` (updated/age/active/score/note),
@@ -39,7 +39,7 @@ Pages build, secret names, and a **HEALTHY / NEEDS ATTENTION** verdict.
 ## Interpret the verdict
 
 - **HEALTHY** → nothing to do; the 30 s checks are live.
-- **No active/queued run** → `gh workflow run watch.yml --repo 23f3001857/ga6-night-chart`
+- **No active/queued run** → `gh workflow run watch.yml --repo 24f2005143/ga6-night-chart`
 - **Stale status (>35 min)** → the watchdog will dispatch within 30 min; dispatch manually if urgent.
 - **`status error` in the log repeatedly** → `GA6_QUERY` is probably stale; see rotation below.
 - **`submit HTTP 401/403`** → refresh `GA6_QUERY`, then dispatch a run.
@@ -48,16 +48,16 @@ Pages build, secret names, and a **HEALTHY / NEEDS ATTENTION** verdict.
 ## Command reference
 
 ```bash
-gh run list  --repo 23f3001857/ga6-night-chart --limit 5
-gh run view  <id> --repo 23f3001857/ga6-night-chart --log
-gh run cancel <id> --repo 23f3001857/ga6-night-chart
-gh workflow run watch.yml --repo 23f3001857/ga6-night-chart
-gh workflow run watch.yml --repo 23f3001857/ga6-night-chart -f poll_seconds=60   # short test
-gh workflow run watchdog.yml --repo 23f3001857/ga6-night-chart -f stale_seconds=0 # force dispatch
-gh workflow disable|enable watch.yml --repo 23f3001857/ga6-night-chart
-gh secret list --repo 23f3001857/ga6-night-chart
-curl -s https://raw.githubusercontent.com/23f3001857/ga6-night-chart/main/status.json
-curl -s https://raw.githubusercontent.com/23f3001857/ga6-night-chart/main/logs.txt | tail
+gh run list  --repo 24f2005143/ga6-night-chart --limit 5
+gh run view  <id> --repo 24f2005143/ga6-night-chart --log
+gh run cancel <id> --repo 24f2005143/ga6-night-chart
+gh workflow run watch.yml --repo 24f2005143/ga6-night-chart
+gh workflow run watch.yml --repo 24f2005143/ga6-night-chart -f poll_seconds=60   # short test
+gh workflow run watchdog.yml --repo 24f2005143/ga6-night-chart -f stale_seconds=0 # force dispatch
+gh workflow disable|enable watch.yml --repo 24f2005143/ga6-night-chart
+gh secret list --repo 24f2005143/ga6-night-chart
+curl -s https://raw.githubusercontent.com/24f2005143/ga6-night-chart/main/status.json
+curl -s https://raw.githubusercontent.com/24f2005143/ga6-night-chart/main/logs.txt | tail
 ```
 
 ## How it decides an answer
@@ -77,8 +77,8 @@ curl -s https://raw.githubusercontent.com/23f3001857/ga6-night-chart/main/logs.t
 
 Rotate with:
 ```bash
-gh secret set GA6_QUERY     --repo 23f3001857/ga6-night-chart   # paste value at prompt
-gh secret set GEMINI_API_KEY --repo 23f3001857/ga6-night-chart
+gh secret set GA6_QUERY     --repo 24f2005143/ga6-night-chart   # paste value at prompt
+gh secret set GEMINI_API_KEY --repo 24f2005143/ga6-night-chart
 ```
 
 ## Guardrails

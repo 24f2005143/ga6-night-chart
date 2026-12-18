@@ -2,7 +2,7 @@
 // Security: no third-party code; all text is inserted with textContent; the GitHub token is kept in this
 // browser (session by default) and is only ever sent to https://api.github.com (also enforced by the CSP).
 "use strict";
-const REPO = "23f3001857/ga6-night-chart";
+const REPO = "24f2005143/ga6-night-chart";
 const REPO_URL = "https://github.com/" + REPO;
 const API = "https://api.github.com/repos/" + REPO;
 const $ = id => document.getElementById(id);

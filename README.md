@@ -30,7 +30,7 @@ bash check.sh
 
 ## Live dashboard + log
 
-**https://23f3001857.github.io/ga6-night-chart/**
+**https://24f2005143.github.io/ga6-night-chart/**
 
 Shows the current state (idle / chart open / done), last check in UTC and local time,
 the score, and a **View log** button that loads every line of `logs.txt` — all
@@ -65,7 +65,7 @@ public logs redact the token and any email address.
 ## Manual run
 
 Actions → **watch-ga6-chart** → **Run workflow** (or
-`gh workflow run watch.yml --repo 23f3001857/ga6-night-chart`).
+`gh workflow run watch.yml --repo 24f2005143/ga6-night-chart`).
 A 60-second smoke test: add `-f poll_seconds=60`.
 
 ## Documentation

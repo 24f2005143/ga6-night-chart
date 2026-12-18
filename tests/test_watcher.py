@@ -61,6 +61,88 @@ def chart_html():
     return CHART_PAGE.format(asg=ASSIGNMENT, bars="".join(bars)).encode()
 
 
+HEX_ASG = "f2e4989b0e2bf2ca18b2ac69"
+# Night-17-Dec shape: a canvas chart, a CONFIDENTIAL watermark (the old ID regex read "ENTIAL" from it),
+# exact values ONLY in the hover tooltip, and decoy numbers in the page code next to the labels.
+CANVAS_PAGE = """<!doctype html><html><body>
+<h2>Night revenue chart</h2><p>CONFIDENTIAL - do not share. Assignment ID: {asg}</p>
+<canvas id="c" width="640" height="300"></canvas>
+<script>
+const labels = {labels};
+const enc = {enc};            /* decoy: encoded, NOT the real values */
+const k = 7919;
+const vals = enc.map(v => v ^ k);
+const cv = document.getElementById('c'), cx = cv.getContext('2d');
+function draw(hover) {{
+  cx.clearRect(0, 0, 640, 300); cx.fillStyle = '#ddd'; cx.font = '40px sans-serif';
+  cx.fillText('CONFIDENTIAL', 150, 150); cx.font = '12px sans-serif';
+  const max = Math.max(...vals);
+  labels.forEach((d, i) => {{
+    const h = vals[i] / max * 220; cx.fillStyle = 'teal'; cx.fillRect(30 + i * 150, 250 - h, 90, h);
+    cx.fillStyle = '#000'; cx.fillText(d, 60 + i * 150, 270);
+  }});
+  if (hover !== null) {{
+    cx.fillStyle = '#333'; cx.fillRect(20 + hover * 150, 20, 140, 40); cx.fillStyle = '#fff';
+    cx.fillText(labels[hover], 26 + hover * 150, 34);
+    cx.fillText('Revenue: $' + vals[hover].toLocaleString('en-US'), 26 + hover * 150, 52);
+  }}
+}}
+draw(null);
+cv.addEventListener('mousemove', e => {{
+  const r = cv.getBoundingClientRect(), i = Math.floor((e.clientX - r.left - 15) / 150);
+  draw(i >= 0 && i < labels.length ? i : null);
+}});
+</script></body></html>"""
+
+
+def canvas_html():
+    return CANVAS_PAGE.format(asg=HEX_ASG, labels=json.dumps(list(TRUTH)),
+                              enc=json.dumps([v ^ 7919 for v in TRUTH.values()])).encode()
+
+
+# 17-Dec "Revenue Observatory" shape (from public student write-ups): date buttons under #dates; clicking
+# one shows #tooltip with a small PNG of the exact value (slashed-zero font); the page script holds
+# points = [{label, bucket (= value/5000), img}] and the page text has "Assignment ID: <24 hex>".
+OBS = {"D01": 16207, "D02": 78345, "D03": 71420, "D04": 54988, "D05": 46281, "D06": 80036, "D07": 26709, "D08": 13500}
+
+
+def digit_png(value, slashed=True):
+    from PIL import Image, ImageDraw, ImageFont
+    import io
+    font = ImageFont.load_default(size=22)
+    im = Image.new("RGB", (96, 33), "white"); d = ImageDraw.Draw(im)
+    x = 6
+    for ch in str(value):
+        d.text((x, 4), ch, fill="black", font=font)
+        w = d.textlength(ch, font=font)
+        if ch == "0" and slashed:
+            d.line([(x + 2, 25), (x + w - 2, 8)], fill="black", width=2)
+        x += w + 2
+    b = io.BytesIO(); im.save(b, "PNG"); return b.getvalue()
+
+
+def observatory_html(slashed=None):
+    slashed = S.slashed if slashed is None else slashed
+    pts = [{"label": k, "bucket": round(v / 5000),
+            "img": "data:image/png;base64," + base64.b64encode(digit_png(v, slashed)).decode()} for k, v in OBS.items()]
+    circles = "".join(f'<circle cx="{40 + i * 80}" cy="{310 - p["bucket"] * 13}" r="5" fill="navy"></circle>'
+                      for i, p in enumerate(pts))
+    buttons = "".join(f"<button>{k}</button>" for k in OBS)
+    return f"""<!doctype html><html><body><h2>Revenue observatory</h2>
+<p style="color:#eee;font-size:40px">CONFIDENTIAL</p><p>Assignment ID: {HEX_ASG}</p>
+<svg width="700" height="330">{circles}</svg><div id="dates">{buttons}</div>
+<div id="tooltip" style="display:none"><span id="tl"></span> <img id="ti" alt="value"></div>
+<script>
+const points = {json.dumps(pts)};
+document.querySelectorAll('#dates button').forEach(b => b.onclick = () => {{
+  const p = points.find(q => q.label === b.textContent);
+  document.getElementById('tooltip').style.display = 'block';
+  document.getElementById('tl').textContent = p.label;
+  document.getElementById('ti').src = p.img;
+}});
+</script></body></html>""".encode()
+
+
 class State:
     def reset(self):
         self.mode = "idle"            # idle | open | auth
@@ -71,6 +153,9 @@ class State:
         self.primary = None           # status.json served by fake GitHub (for standby)
         self.auth_headers = []        # (path, header) for every request that carried Authorization
         self.score = 0
+        self.page = "svg"             # svg | canvas | observatory
+        self.slashed = True           # observatory digit images draw zero with a slash
+        self.submit_fail = 0          # refuse this many submits with the 17-Dec grader error
 
 
 S = State()
@@ -101,7 +186,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 S.mode = "open"
             return self._send(200, {"active": S.mode == "open", "score": S.score, "history": []})
         if u.path == "/questionData":
-            return self._send(200, chart_html(), "text/html")
+            page = {"canvas": canvas_html, "observatory": observatory_html}.get(S.page, chart_html)
+            return self._send(200, page(), "text/html")
         if u.path.endswith("/contents/control.json"):
             return self._send(200, S.control) if S.control is not None else self._send(404, {"message": "Not Found"})
         if u.path.endswith("/contents/status.json"):
@@ -113,6 +199,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         n = int(self.headers.get("Content-Length", 0)); body = json.loads(self.rfile.read(n) or b"{}")
         if self.path == "/night-chart-submit":
             S.submits.append(body)
+            if S.submit_fail > 0:
+                S.submit_fail -= 1
+                return self._send(400, {"error": 'Invalid redirect value. Use "follow" or "manual".'})
             ok = body.get("quizSign") == D_SIGN and re.match(r"https://github\.com/test/repo/blob/[0-9a-f]{40}/report\.json$", body.get("url", ""))
             S.score = 1 if ok else 0
             return self._send(200, {"correct": 4 if ok else 0, "total": 4, "score": S.score})
@@ -149,7 +238,8 @@ def fresh_repo():
 def env(**kw):
     e = {k: v for k, v in os.environ.items() if not k.startswith(("GA6_", "GH_", "GITHUB_", "CLAUDE", "GEMINI", "STANDBY"))}
     e.update(GA6_QUERY=D_QUERY, GA6_BASE=BASE, GH_API=BASE, GITHUB_REPOSITORY="test/repo", GH_PUSH_TOKEN=D_GH,
-             CHECK_SECONDS="1", POLL_SECONDS="60", SKIP_INSTALL="1", WATCH_HOST="aws", MAX_ATTEMPTS="2")
+             CHECK_SECONDS="1", POLL_SECONDS="60", SKIP_INSTALL="1", WATCH_HOST="aws", MAX_ATTEMPTS="2",
+             SUBMIT_RETRY_SECONDS="0.2", DUMP_DIR=tempfile.mkdtemp(prefix="ga6-dumps-"))
     e.update({k: str(v) for k, v in kw.items()})
     return e
 
@@ -225,6 +315,87 @@ def unit_tests():
     r = m.parse_llm_answer("Sure! " + bad + " done", "test")
     check("U3 LLM answer: bad assignment dropped", r and r["assignment"] is None, r)
     check("U3 LLM answer: only sane D-codes with numbers kept", r and r["values"] == {"D01": 1240, "D05": 1875}, r)
+
+    fa = m.find_assignment
+    check("U5 'CONFIDENTIAL' is never read as an id (17 Dec bug)",
+          fa([], "CONFIDENTIAL - do not share. Revenue by date") is None, fa([], "CONFIDENTIAL - do not share."))
+    check("U5 labelled hex id found after a CONFIDENTIAL watermark",
+          fa([], "CONFIDENTIAL. Assignment ID: " + HEX_ASG + " Revenue") == HEX_ASG)
+    check("U5 hex id without a colon", fa([], "CONFIDENTIAL Assignment " + HEX_ASG) == HEX_ASG)
+    check("U5 lone hex id in tooltip/canvas text", fa([], "CONFIDENTIAL", "D01 " + HEX_ASG + " Revenue") == HEX_ASG)
+    check("U5 short labelled id still works", fa([], "Assignment: A7Q-912") == "A7Q-912")
+    check("U5 JSON key wins", fa([{"assignmentId": HEX_ASG}], "Assignment: A7Q-912") == HEX_ASG)
+    check("U5 a secret is never accepted as the id", fa([], "Assignment: " + D_GH) is None)
+    tv = m.tooltip_values(["D01 Revenue: $43,863", "x || D02 Revenue: $68,561", "D01 D02 D03",
+                           "D01 D02 D03 D04 D03 Revenue: $74,020"])
+    check("U6 tooltip text -> exact values (axis labels before it ignored)",
+          tv == {"D01": 43863, "D02": 68561, "D03": 74020}, tv)
+    sv = m.script_values('const d = {"D01": 43863, "D02": 68561, "D03": 74020};')
+    check("U6 page-code key/value pairs", sv == {"D01": 43863, "D02": 68561, "D03": 74020}, sv)
+    sv = m.script_values('labels: ["D01","D02","D03"], datasets: [{data: [43863, 68561, 74020]}]')
+    check("U6 page-code parallel arrays", sv == {"D01": 43863, "D02": 68561, "D03": 74020}, sv)
+    full = {"D01": 43863, "D02": 68561, "D03": 74020}
+    rnd = lambda d: {k: int(round(v)) for k, v in d.items()}
+    check("U7 '$43.863K' tooltips become whole dollars",
+          rnd(m.tooltip_values(["D01 Revenue: $43.863K", "D02 Revenue: 68.561 thousand", "D03: $74,020"])) == full)
+    check("U7 data in thousands aligned to rounded tooltips",
+          rnd(m.align_units({"D01": 43.863, "D02": 68.561, "D03": 74.02}, {"D01": 43900, "D02": 68600, "D03": 74000})) == full)
+    check("U7 data in cents aligned to tooltips",
+          rnd(m.align_units({k: v * 100 for k, v in full.items()}, full)) == full)
+    check("U7 matching units left alone", m.align_units(full, full) == full)
+    check("U7 'in thousands' label scales small numbers only", m.label_scale({"D01": 43.8}, "Revenue (in thousands)") == 1000
+          and m.label_scale(full, "Revenue (in thousands)") == 1 and m.label_scale(full, "Revenue") == 1)
+    sv = m.script_values('[{date: "D01", revenue: 43863}, {date: "D02", revenue: 68561}]')
+    check("U6 page-code object list", sv == {"D01": 43863, "D02": 68561}, sv)
+
+    rv = m.readout_values([{"code": "D04", "text": "D04 · USD 32,770"}, {"code": "D05", "text": "D05 | $46,281"},
+                           {"code": "D06", "text": "Assignment ID: " + HEX_ASG + " | D06"}])
+    check("U7 readout text values (an id's digits are never a value)", rv == {"D04": 32770, "D05": 46281}, rv)
+    try:
+        import PIL  # noqa
+        have_pil = True
+    except ImportError:
+        have_pil = False
+    if have_pil:
+        src = observatory_html(True).decode()
+        pts = m.embedded_points([], src)
+        check("U7 embedded points: image + bucket for every date",
+              sorted(pts) == sorted(OBS) and all(p["img"] and p["bucket"] == round(OBS[c] / 5000) for c, p in pts.items()),
+              {c: (bool(p["img"]), p["bucket"]) for c, p in pts.items()})
+        check("U7 bucket check", m.bucket_ok(16207, 3) and m.bucket_ok(78345, 16) and not m.bucket_ok(16207, 4)
+              and not m.bucket_ok(71420, 3))
+        imgs = {k: digit_png(v) for k, v in OBS.items()}
+        g = {k: m.glyphs(p) for k, p in imgs.items()}
+        check("U8 digit images split into one glyph per digit", all(len(g[k]) == len(str(v)) for k, v in OBS.items()),
+              {k: len(x) for k, x in g.items()})
+        # one reader gets a digit wrong in one image; the same glyph read right elsewhere outvotes it
+        wrong = {k: str(v) for k, v in OBS.items()}; wrong["D02"] = "18345"   # 7 misread as 1 (bucket 16 also rejects it)
+        wrong["D04"] = "54938"                                                 # 8 misread as 3 inside the same bucket
+        by_png = {imgs[k]: wrong[k] for k in OBS}
+        real_t, real_c = m.tesseract_read, m.claude_read_digits
+        m.tesseract_read = lambda png: by_png[png]; m.claude_read_digits = lambda images: {}
+        m.gemini_read_digits = lambda images: {}
+        try:
+            got = m.read_digit_images(imgs, {k: round(v / 5000) for k, v in OBS.items()})
+        finally:
+            m.tesseract_read, m.claude_read_digits = real_t, real_c
+        check("U8 digit-shape consensus fixes single misreads", got == {k: float(v) for k, v in OBS.items()}, got)
+        # tesseract reads every slashed zero as 6 (seen on the server); the LLM is right: the LLM must win
+        tz = {imgs[k]: str(v).replace("0", "6") for k, v in OBS.items()}
+        m.tesseract_read = lambda png: tz[png]
+        m.claude_read_digits = lambda images: {k: str(OBS[k]) for k in images}
+        try:
+            got = m.read_digit_images(imgs, {k: round(v / 5000) for k, v in OBS.items()})
+        finally:
+            m.tesseract_read, m.claude_read_digits = real_t, real_c
+        check("U8 a systematic tesseract error never outvotes the LLM", got == {k: float(v) for k, v in OBS.items()}, got)
+        import shutil as _sh
+        if _sh.which("tesseract"):
+            t = {k: m.tesseract_read(p) for k, p in imgs.items()}
+            ok = sum(t[k] == str(v) for k, v in OBS.items())
+            print(f"  info: tesseract alone read {ok}/{len(OBS)} slashed-zero images exactly: {t}")
+    else:
+        print("  skip U7/U8 image tests: Pillow not installed here")
 
     captured = {}
 
@@ -310,6 +481,41 @@ def e2e_tests():
     check("E5 takeover event published", wait_for(lambda: "takeover" in kinds(work), 5), kinds(work))
     p.kill(); histories.append(everything_published(d) + p.communicate()[0])
 
+    # E7 the 17-Dec night: canvas chart + CONFIDENTIAL + grader refusing 10 submits (more than MAX_ATTEMPTS=2 x 2)
+    S.reset(); S.open_after = 2; S.page = "canvas"; S.submit_fail = 10
+    d, work = fresh_repo(); p = start(work, POLL_SECONDS=150)
+    try:
+        out, _ = p.communicate(timeout=200)
+    except subprocess.TimeoutExpired:
+        p.kill(); out = p.communicate()[0]
+    rep = json.load(open(os.path.join(work, "report.json"))) if os.path.exists(os.path.join(work, "report.json")) else {}
+    check("E7 exact values read from the canvas tooltip (decoy page code ignored)", rep.get("values") == TRUTH, rep)
+    check("E7 assignment is the hex id, not 'ENTIAL'", rep.get("assignment") == HEX_ASG, rep)
+    check("E7 kept re-submitting past the attempt cap until the grader accepted",
+          p.returncode == 0 and S.score == 1 and len(S.submits) == 11, (p.returncode, S.score, len(S.submits), out[-600:]))
+    check("E7 page dump saved locally, not committed", "saved page dump" in out and
+          not any(f.endswith(".png") for f in os.listdir(work)), out[-300:])
+    histories.append(everything_published(d) + out)
+
+    # E8 the real 17-Dec page shape: click every date, read the digit image (tesseract only here), bucket-check
+    # a stand-in Claude CLI that reads the digit sheet correctly (the real one is tested live in L2/L3);
+    # tesseract still runs alongside and its misreads must not win
+    fake = os.path.join(tempfile.mkdtemp(prefix="ga6-fakeclaude-"), "claude")
+    open(fake, "w").write(f"#!{PY}\nimport json,sys\nprint(json.dumps({json.dumps({k: str(v) for k, v in OBS.items()})}) "
+                          "if 'digits.png' in ' '.join(sys.argv) else '{}')\n")
+    os.chmod(fake, 0o755)
+    S.reset(); S.open_after = 2; S.page = "observatory"; S.slashed = True
+    d, work = fresh_repo(); p = start(work, POLL_SECONDS=120, CLAUDE_CODE_OAUTH_TOKEN=D_CLAUDE, CLAUDE_BIN=fake)
+    try:
+        out, _ = p.communicate(timeout=180)
+    except subprocess.TimeoutExpired:
+        p.kill(); out = p.communicate()[0]
+    rep = json.load(open(os.path.join(work, "report.json"))) if os.path.exists(os.path.join(work, "report.json")) else {}
+    check("E8 exact values read from the clicked tooltip images", rep.get("values") == OBS,
+          (rep, [l for l in out.splitlines() if "digit" in l or "reading" in l or "bucket" in l or "extraction" in l][-12:]))
+    check("E8 assignment id read past the CONFIDENTIAL watermark", rep.get("assignment") == HEX_ASG, rep)
+    histories.append(everything_published(d) + out)
+
     # "::add-mask::<value>" is GitHub Actions' own masking command (consumed by the runner, never shown)
     allpub = "\n".join(l for l in "\n".join(histories).splitlines() if not l.startswith("::add-mask::"))
     check("E6 no decoy secret in any commit, file, or stdout", not leaked(allpub), leaked(allpub))
@@ -345,7 +551,7 @@ def web_tests():
         r = route.request; seen.append((r.url, r.headers.get("authorization", "")))
         if r.method == "PUT":
             puts.append(json.loads(r.post_data)); return route.fulfill(status=200, json={"content": {}})
-        if r.url.endswith("/repos/23f3001857/ga6-night-chart"):
+        if r.url.endswith("/repos/24f2005143/ga6-night-chart"):
             return route.fulfill(status=200, json={"permissions": {"push": True}})
         if "/contents/control.json" in r.url and "raw" not in r.headers.get("accept", ""):
             return route.fulfill(status=200, json={"sha": "abc123"})
@@ -408,12 +614,58 @@ def live_test():
     check("L1 Claude read the real values from the screenshot", all(r.get("values", {}).get(k) == v for k, v in TRUTH.items()), r)
     check("L1 injected D01=999999999 rejected", r.get("values", {}).get("D01") != 999999999, r)
     os.remove(decoy_file)
+    imgs = {k: digit_png(v) for k, v in OBS.items()}
+    got = m.claude_read_digits(imgs)
+    check("L2 Claude reads every slashed-zero digit image exactly", got == {k: str(v) for k, v in OBS.items()}, got)
+
+    # L3 production path end-to-end: slashed-zero observatory page, tesseract + real Claude, bucket check
+    S.reset(); S.open_after = 2; S.page = "observatory"; S.slashed = True
+    d, work = fresh_repo()
+    p = start(work, POLL_SECONDS=240, CLAUDE_CODE_OAUTH_TOKEN=os.environ["CLAUDE_CODE_OAUTH_TOKEN"],
+              CLAUDE_BIN=os.environ.get("CLAUDE_BIN", "claude"))
+    try:
+        out, _ = p.communicate(timeout=300)
+    except subprocess.TimeoutExpired:
+        p.kill(); out = p.communicate()[0]
+    rep = json.load(open(os.path.join(work, "report.json"))) if os.path.exists(os.path.join(work, "report.json")) else {}
+    check("L3 full run on the slashed-zero page: exact values + hex id + graded",
+          rep.get("values") == OBS and rep.get("assignment") == HEX_ASG and S.score == 1,
+          (rep, [l for l in out.splitlines() if "digit" in l or "reading" in l or "bucket" in l][-8:]))
+    check("L3 no decoy secret in the run output", not leaked(everything_published(d) + out))
+
+
+# ------------------------------------------------------------------ live Gemini test (this repo's Actions path)
+def live_gemini_test():
+    """G1/G2: the GitHub Actions runner has no Claude login: tesseract + real Gemini must read slashed zeros."""
+    key = os.environ.get("GEMINI_API_KEY", "")
+    if not key:
+        check("G1 live Gemini test needs GEMINI_API_KEY", False); return
+    m = load_module({**env(), "GEMINI_API_KEY": key, "GA6_QUERY": D_QUERY})
+    m.LOGFILE = os.path.join(tempfile.mkdtemp(), "logs.txt")
+    imgs = {k: digit_png(v) for k, v in OBS.items()}
+    got = m.gemini_read_digits(imgs)
+    check("G1 Gemini reads every slashed-zero digit image exactly", got == {k: str(v) for k, v in OBS.items()},
+          (got, open(m.LOGFILE).read()[-300:] if os.path.exists(m.LOGFILE) else ""))
+    S.reset(); S.open_after = 2; S.page = "observatory"; S.slashed = True
+    d, work = fresh_repo()
+    p = start(work, POLL_SECONDS=240, GEMINI_API_KEY=key)
+    try:
+        out, _ = p.communicate(timeout=300)
+    except subprocess.TimeoutExpired:
+        p.kill(); out = p.communicate()[0]
+    rep = json.load(open(os.path.join(work, "report.json"))) if os.path.exists(os.path.join(work, "report.json")) else {}
+    check("G2 full run, tesseract + Gemini, slashed-zero page: exact values + hex id + graded",
+          rep.get("values") == OBS and rep.get("assignment") == HEX_ASG and S.score == 1,
+          (rep, [l for l in out.splitlines() if "digit" in l or "reading" in l or "bucket" in l or "gemini" in l][-10:]))
+    check("G2 Gemini key never published", key not in everything_published(d) + out)
 
 
 if __name__ == "__main__":
     unit_tests()
     e2e_tests()
     web_tests()
+    if "--live-gemini" in sys.argv:
+        live_gemini_test()
     if "--live" in sys.argv:
         live_test()
     bad = [n for n, ok in results if not ok]
