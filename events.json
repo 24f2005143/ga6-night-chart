@@ -1,13 +1,5 @@
 [
  {
-  "id": "1797459241080-actions",
-  "t": "2026-12-16T22:14:01Z",
-  "host": "actions",
-  "level": "error",
-  "kind": "attempt_failed",
-  "text": "Attempt 7/8 failed: RuntimeError: could not extract assignment/values (assignment='ENTIAL', dates=0)"
- },
- {
   "id": "1797459295133-actions",
   "t": "2026-12-16T22:14:55Z",
   "host": "actions",
@@ -474,6 +466,14 @@
  {
   "id": "1797717594272-actions",
   "t": "2026-12-19T21:59:54Z",
+  "host": "actions",
+  "level": "warn",
+  "kind": "graded",
+  "text": "Submitted 5 dates: 1/12 exact, best mark 0.083"
+ },
+ {
+  "id": "1797717656433-actions",
+  "t": "2026-12-19T22:00:56Z",
   "host": "actions",
   "level": "warn",
   "kind": "graded",
