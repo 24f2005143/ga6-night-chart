@@ -10599,3 +10599,20 @@
 2026-12-19 23:33:05 extraction incomplete (assignment='35fc5766ffd821d17b2c5955', 5/12 dates); trying LLM fallback
 2026-12-19 23:33:05 graded: 1/12 exact, best mark 0.083
 2026-12-19 23:33:05 EVENT [warn] graded: Submitted 5 dates: 1/12 exact, best mark 0.083
+2026-12-19 23:33:37 chart is OPEN (best so far 0.083, attempt 118/150)
+2026-12-19 23:34:07 digit images: 12; tesseract read 10, claude read 0
+2026-12-19 23:34:07 D01: no reading fits bucket 13.0: [('tesseract', '91')]
+2026-12-19 23:34:07 D02: no reading fits bucket 14.0: [('tesseract', '4')]
+2026-12-19 23:34:07 D03: no reading fits bucket 4.0: [('tesseract', '25')]
+2026-12-19 23:34:07 D04: no reading fits bucket 16.0: []
+2026-12-19 23:34:07 D06: no reading fits bucket 13.0: [('tesseract', '55')]
+2026-12-19 23:34:07 D07: readings differ [('consensus', '55151'), ('tesseract', '51')] -> 55151
+2026-12-19 23:34:07 D08: no reading fits bucket 14.0: []
+2026-12-19 23:34:07 D09: readings differ [('consensus', '55415'), ('tesseract', '415')] -> 55415
+2026-12-19 23:34:07 D10: no reading fits bucket 6.0: [('tesseract', '4')]
+2026-12-19 23:34:07 D12: readings differ [('consensus', '49141'), ('tesseract', '45141')] -> 49141
+2026-12-19 23:34:07 page shape: canvas=1 nodes=2 libs=[] responses=0 tooltips=1 readouts=4 sample=['D01 D02 D03 D04']
+2026-12-19 23:34:07 direct extraction: readout+images=5, tooltip=0, data=0, script=0, text=0 -> readout+images
+2026-12-19 23:34:07 extraction incomplete (assignment='35fc5766ffd821d17b2c5955', 5/12 dates); trying LLM fallback
+2026-12-19 23:34:07 graded: 1/12 exact, best mark 0.083
+2026-12-19 23:34:07 EVENT [warn] graded: Submitted 5 dates: 1/12 exact, best mark 0.083
