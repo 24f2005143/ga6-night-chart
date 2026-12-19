@@ -8625,3 +8625,5 @@
 2026-12-19 21:32:57 page shape: canvas=1 nodes=2 libs=[] responses=0 tooltips=1 readouts=4 sample=['D01 D02 D03 D04']
 2026-12-19 21:32:57 direct extraction: readout+images=5, tooltip=0, data=0, script=0, text=0 -> readout+images
 2026-12-19 21:32:57 extraction incomplete (assignment='35fc5766ffd821d17b2c5955', 5/12 dates); trying LLM fallback
+2026-12-19 21:32:59 graded: 1/12 exact, best mark 0.083
+2026-12-19 21:32:59 EVENT [warn] graded: Submitted 5 dates: 1/12 exact, best mark 0.083

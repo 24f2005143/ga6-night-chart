@@ -1,13 +1,5 @@
 [
  {
-  "id": "1797182951807-actions",
-  "t": "2026-12-13T17:29:11Z",
-  "host": "actions",
-  "level": "info",
-  "kind": "started",
-  "text": "Watcher started on actions: checking every 30s"
- },
- {
   "id": "1797183014103-actions",
   "t": "2026-12-13T17:30:14Z",
   "host": "actions",
@@ -478,5 +470,13 @@
   "level": "success",
   "kind": "chart_open",
   "text": "Chart is OPEN \u2014 actions watcher is extracting and submitting now"
+ },
+ {
+  "id": "1797715979389-actions",
+  "t": "2026-12-19T21:32:59Z",
+  "host": "actions",
+  "level": "warn",
+  "kind": "graded",
+  "text": "Submitted 5 dates: 1/12 exact, best mark 0.083"
  }
 ]
