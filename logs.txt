@@ -11160,3 +11160,6 @@
 2026-12-20 00:07:14 extraction incomplete (assignment='35fc5766ffd821d17b2c5955', 5/12 dates); trying LLM fallback
 2026-12-20 00:07:15 graded: 1/12 exact, best mark 0.083
 2026-12-20 00:07:15 EVENT [warn] graded: Submitted 5 dates: 1/12 exact, best mark 0.083
+2026-12-20 00:07:47 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:07:47 attempt cap reached; still watching status
+2026-12-20 00:07:47 EVENT [error] attempt_cap: All 150 attempts used while the chart was open; still watching
