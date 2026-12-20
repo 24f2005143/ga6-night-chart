@@ -11163,3 +11163,105 @@
 2026-12-20 00:07:47 chart is OPEN (best so far 0.083, attempt 151/150)
 2026-12-20 00:07:47 attempt cap reached; still watching status
 2026-12-20 00:07:47 EVENT [error] attempt_cap: All 150 attempts used while the chart was open; still watching
+2026-12-20 00:08:18 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:08:18 attempt cap reached; still watching status
+2026-12-20 00:08:49 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:08:49 attempt cap reached; still watching status
+2026-12-20 00:09:19 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:09:19 attempt cap reached; still watching status
+2026-12-20 00:09:50 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:09:50 attempt cap reached; still watching status
+2026-12-20 00:10:20 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:10:20 attempt cap reached; still watching status
+2026-12-20 00:10:51 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:10:51 attempt cap reached; still watching status
+2026-12-20 00:11:22 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:11:22 attempt cap reached; still watching status
+2026-12-20 00:11:52 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:11:52 attempt cap reached; still watching status
+2026-12-20 00:12:23 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:12:23 attempt cap reached; still watching status
+2026-12-20 00:12:53 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:12:53 attempt cap reached; still watching status
+2026-12-20 00:13:24 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:13:24 attempt cap reached; still watching status
+2026-12-20 00:13:54 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:13:54 attempt cap reached; still watching status
+2026-12-20 00:14:25 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:14:25 attempt cap reached; still watching status
+2026-12-20 00:14:55 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:14:55 attempt cap reached; still watching status
+2026-12-20 00:15:26 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:15:26 attempt cap reached; still watching status
+2026-12-20 00:15:56 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:15:56 attempt cap reached; still watching status
+2026-12-20 00:16:27 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:16:27 attempt cap reached; still watching status
+2026-12-20 00:16:57 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:16:57 attempt cap reached; still watching status
+2026-12-20 00:17:28 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:17:28 attempt cap reached; still watching status
+2026-12-20 00:17:58 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:17:58 attempt cap reached; still watching status
+2026-12-20 00:18:29 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:18:29 attempt cap reached; still watching status
+2026-12-20 00:18:59 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:18:59 attempt cap reached; still watching status
+2026-12-20 00:19:30 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:19:30 attempt cap reached; still watching status
+2026-12-20 00:20:00 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:20:00 attempt cap reached; still watching status
+2026-12-20 00:20:31 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:20:31 attempt cap reached; still watching status
+2026-12-20 00:21:01 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:21:01 attempt cap reached; still watching status
+2026-12-20 00:21:32 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:21:32 attempt cap reached; still watching status
+2026-12-20 00:22:02 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:22:02 attempt cap reached; still watching status
+2026-12-20 00:22:33 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:22:33 attempt cap reached; still watching status
+2026-12-20 00:23:04 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:23:04 attempt cap reached; still watching status
+2026-12-20 00:23:34 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:23:34 attempt cap reached; still watching status
+2026-12-20 00:24:05 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:24:05 attempt cap reached; still watching status
+2026-12-20 00:24:35 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:24:35 attempt cap reached; still watching status
+2026-12-20 00:25:06 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:25:06 attempt cap reached; still watching status
+2026-12-20 00:25:36 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:25:36 attempt cap reached; still watching status
+2026-12-20 00:26:07 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:26:07 attempt cap reached; still watching status
+2026-12-20 00:26:37 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:26:37 attempt cap reached; still watching status
+2026-12-20 00:27:08 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:27:08 attempt cap reached; still watching status
+2026-12-20 00:27:38 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:27:38 attempt cap reached; still watching status
+2026-12-20 00:28:09 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:28:09 attempt cap reached; still watching status
+2026-12-20 00:28:39 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:28:39 attempt cap reached; still watching status
+2026-12-20 00:29:10 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:29:10 attempt cap reached; still watching status
+2026-12-20 00:29:40 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:29:40 attempt cap reached; still watching status
+2026-12-20 00:30:11 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:30:11 attempt cap reached; still watching status
+2026-12-20 00:30:41 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:30:41 attempt cap reached; still watching status
+2026-12-20 00:31:12 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:31:12 attempt cap reached; still watching status
+2026-12-20 00:31:43 chart is OPEN (best so far 0.083, attempt 151/150)
+2026-12-20 00:31:43 attempt cap reached; still watching status
+2026-12-20 00:32:13 chart window closed after 150 attempt(s); resetting for the next window
+2026-12-20 00:32:13 no chart open
+2026-12-20 00:32:44 no chart open
+2026-12-20 00:33:14 no chart open
+2026-12-20 00:33:45 no chart open
+2026-12-20 00:34:15 no chart open
+2026-12-20 00:34:46 no chart open
+2026-12-20 00:35:16 no chart open
